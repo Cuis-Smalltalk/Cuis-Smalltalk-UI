@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8395] on 24 November 2026 at 11:07:58 am'!
+'From Cuis7.9 [latest update: #8409] on 30 November 2026 at 2:14:09 pm'!
 'Description I supply simple text entry fields.'!
-!provides: 'UI-Entry' '1.64.0'!
+!provides: 'UI-Entry' '1.65.0'!
 !requires: 'UI-Click-Select' '1.3.0' '*.*.*'!
 !requires: 'Cuis-Base' '7.5.7734' '*.*.*'!
 !requires: 'UI-Core' '1.0.0' '*.*.*'!
@@ -268,6 +268,11 @@ emphasis: emphasisCode
 	self morphExtent: (self morphExtent max: self minimumExtent). "big enough to fit"
 	self redrawNeeded.! !
 
+!TextEntryMorph methodsFor: 'accessing' stamp: 'jmv 30/Nov/2026, 5:09:51 pm (UTC)'!
+enableEditing
+	
+	self removeProperty: #disablesEditing! !
+
 !TextEntryMorph methodsFor: 'accessing' stamp: 'jmv 2/Jan/2015, 12:16:00 am (UTC)'!
 fitContents
 	"Measures contents later at #minimumExtent"
@@ -328,10 +333,10 @@ pauseBlinking
 			showTextCursor _ true.
 			textCursorRect ifNotNil: [ :r | self invalidateLocalRect: r ]]]! !
 
-!TextEntryMorph methodsFor: 'blink cursor' stamp: 'jmv 16/Jul/2026, 3:17:22 pm (UTC)'!
+!TextEntryMorph methodsFor: 'blink cursor' stamp: 'jmv 30/Nov/2026, 5:12:52 pm (UTC)'!
 showsBlinkingCursor
 
-	^self visible and: [ self disablesEditing not ]! !
+	^self visible and: [ self isDisabled not ]! !
 
 !TextEntryMorph methodsFor: 'blink cursor' stamp: 'jmv 3/Feb/2014, 1:20:00 am (UTC)'!
 startBlinking
@@ -476,10 +481,11 @@ handleInteraction: interactionBlock
 			editor _ oldEditor	"since it may have been changed while in block"].
 	self redrawNeeded! !
 
-!TextEntryMorph methodsFor: 'event handling testing' stamp: 'jmv 6/Sep/2017, 1:02:00 pm (UTC)'!
+!TextEntryMorph methodsFor: 'event handling testing' stamp: 'jmv 30/Nov/2026, 5:10:53 pm (UTC)'!
 disablesEditing
+	"Deprecated. Prefer #isDisabled"
 
-	^self hasProperty: #disablesEditing! !
+	^self isDisabled! !
 
 !TextEntryMorph methodsFor: 'event handling testing' stamp: 'jmv 16/Jul/2026, 2:50:32 pm (UTC)'!
 handlesKeyboardFocus
@@ -496,6 +502,11 @@ handlesMouseDown: aMouseButtonEvent
 handlesMouseOver: evt
 	"implements #mouseEnter: and/or #mouseLeave:"
 	^true! !
+
+!TextEntryMorph methodsFor: 'event handling testing' stamp: 'jmv 30/Nov/2026, 5:10:37 pm (UTC)'!
+isDisabled
+
+	^self hasProperty: #disablesEditing! !
 
 !TextEntryMorph methodsFor: 'events' stamp: 'jmv 21/Aug/2012, 11:43:00 am (UTC)'!
 clickAndHalf: aMouseButtonEvent localPosition: localEventPosition
@@ -778,11 +789,6 @@ example2
 		borderWidth: 6;
 		borderColor: Color red.
 	^ editor! !
-
-!SimpleNumberEntryMorph methodsFor: 'accessing' stamp: 'KenD 28/Feb/2015, 2:04:00 pm (UTC)'!
-disablesEdition
-
-	^ self hasProperty: #disablesEdition! !
 
 !SimpleNumberEntryMorph methodsFor: 'accessing' stamp: 'KenD 21/Nov/2013, 6:07:00 pm (UTC)'!
 entryChars
